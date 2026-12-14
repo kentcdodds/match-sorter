@@ -575,6 +575,23 @@ const tests: Record<string, TestCase> = {
     ],
     output: [{name: 'Jen', color: 'Red'}],
   },
+  'should match on another key when the best key misses its threshold': {
+    input: [
+      [
+        {id: '123', name: 'Order 12 for Bob'},
+        {id: '456', name: 'Refund'},
+        {id: '12', name: 'Order 7'},
+      ],
+      '12',
+      {
+        keys: [{threshold: rankings.EQUAL, key: 'id'}, 'name'],
+      },
+    ],
+    output: [
+      {id: '12', name: 'Order 7'},
+      {id: '123', name: 'Order 12 for Bob'},
+    ],
+  },
   'case insensitive cyrillic match': {
     input: [['Привет', 'Лед'], 'л'],
     output: ['Лед'],
