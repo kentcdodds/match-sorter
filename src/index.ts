@@ -187,7 +187,10 @@ function getHighestRanking<ItemType>(
       } else if (newRank > maxRanking) {
         newRank = maxRanking
       }
-      if (newRank > rank) {
+      if (
+        newRank > rank &&
+        newRank >= (threshold ?? options.threshold ?? rankings.MATCHES)
+      ) {
         rank = newRank
         keyIndex = valueKeyIndex
         keyValueIndex = valueIndex
