@@ -59,6 +59,7 @@ const rankings = {
   EQUAL: 6,
   STARTS_WITH: 5,
   WORD_STARTS_WITH: 4,
+  ENDS_WITH: 3.5,
   CONTAINS: 3,
   ACRONYM: 2,
   MATCHES: 1,
@@ -179,18 +180,16 @@ function getHighestRanking<ItemType>(
         keyValueIndex: valueIndex,
       },
     ) => {
-      let newRank = getMatchRanking(itemValue, value, options)
-      let newRankedValue = rankedValue
       const {minRanking, maxRanking, threshold} = attributes
+      const requiredRank = threshold ?? options.threshold ?? rankings.MATCHES
+      let newRank = getMatchRanking(itemValue, value, options, requiredRank)
+      let newRankedValue = rankedValue
       if (newRank < minRanking && newRank >= rankings.MATCHES) {
         newRank = minRanking
       } else if (newRank > maxRanking) {
         newRank = maxRanking
       }
-      if (
-        newRank > rank &&
-        newRank >= (threshold ?? options.threshold ?? rankings.MATCHES)
-      ) {
+      if (newRank > rank && newRank >= requiredRank) {
         rank = newRank
         keyIndex = valueKeyIndex
         keyValueIndex = valueIndex
@@ -234,6 +233,7 @@ function getMatchRanking<ItemType>(
   testString: string,
   stringToRank: string,
   options: MatchSorterOptions<ItemType>,
+  threshold = options.threshold,
 ): Ranking {
   testString = prepareValueForComparison(testString, options)
   stringToRank = prepareValueForComparison(stringToRank, options)
@@ -289,6 +289,9 @@ function getMatchRanking<ItemType>(
 
   // contains
   if (indexOfStringToRankInTestString > 0) {
+    if (threshold === rankings.ENDS_WITH && testString.endsWith(stringToRank)) {
+      return rankings.ENDS_WITH
+    }
     return rankings.CONTAINS
   } else if (stringToRank.length === 1) {
     // If the only character in the given stringToRank

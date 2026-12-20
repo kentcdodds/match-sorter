@@ -902,3 +902,85 @@ eslint
   @typescript-eslint/no-unsafe-call: "off",
   @typescript-eslint/no-unsafe-member-access: "off"
 */
+
+test('ranks suffixes between word starts and ordinary substrings when opted in', () => {
+  const items = [
+    'amelkerstatning',
+    'soyamelk',
+    'samelkesoyamelk',
+    'plant melk',
+    'melkesjokolade',
+    'MELK',
+    'melk',
+  ]
+  const results = matchSorterWithRankInfo(items, 'melk', {
+    threshold: rankings.ENDS_WITH,
+  })
+
+  expect(results.map(({item, rank}) => [item, rank])).toEqual([
+    ['melk', rankings.CASE_SENSITIVE_EQUAL],
+    ['MELK', rankings.EQUAL],
+    ['melkesjokolade', rankings.STARTS_WITH],
+    ['plant melk', rankings.WORD_STARTS_WITH],
+    ['samelkesoyamelk', rankings.ENDS_WITH],
+    ['soyamelk', rankings.ENDS_WITH],
+  ])
+})
+
+test('preserves default suffix ranks, order, and existing ranking values', () => {
+  const {ENDS_WITH, ...historicalRankings} = rankings
+  expect(ENDS_WITH).toBe(3.5)
+  expect(historicalRankings).toEqual({
+    CASE_SENSITIVE_EQUAL: 7,
+    EQUAL: 6,
+    STARTS_WITH: 5,
+    WORD_STARTS_WITH: 4,
+    CONTAINS: 3,
+    ACRONYM: 2,
+    MATCHES: 1,
+    NO_MATCH: 0,
+  })
+
+  const items = ['soyamelk', 'amelkerstatning']
+  expect(matchSorter(items, 'melk')).toEqual(['amelkerstatning', 'soyamelk'])
+  expect(matchSorterWithRankInfo(items, 'melk').map(({rank}) => rank)).toEqual([
+    rankings.CONTAINS,
+    rankings.CONTAINS,
+  ])
+})
+
+test('uses the effective suffix threshold for each key', () => {
+  const items = [
+    {name: 'morsmelkerstatning', alias: 'soyamelk'},
+    {name: 'rismelk', alias: 'unrelated'},
+  ]
+  const results = matchSorterWithRankInfo(items, 'melk', {
+    keys: [{key: 'name', threshold: rankings.ENDS_WITH}, 'alias'],
+    threshold: rankings.CONTAINS,
+  })
+  expect(results.map(({rankedValue, rank}) => [rankedValue, rank])).toEqual([
+    ['rismelk', rankings.ENDS_WITH],
+    ['soyamelk', rankings.CONTAINS],
+  ])
+
+  expect(
+    matchSorter(items, 'melk', {
+      keys: ['name'],
+      threshold: rankings.ENDS_WITH,
+    }),
+  ).toEqual([items[1]])
+})
+
+test('applies the configured diacritic handling to suffix comparisons', () => {
+  const items = ['cafeteria', 'cybercafé']
+  expect(matchSorter(items, 'CAFE', {threshold: rankings.ENDS_WITH})).toEqual([
+    'cafeteria',
+    'cybercafé',
+  ])
+  expect(
+    matchSorter(items, 'CAFE', {
+      threshold: rankings.ENDS_WITH,
+      keepDiacritics: true,
+    }),
+  ).toEqual(['cafeteria'])
+})

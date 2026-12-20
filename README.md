@@ -44,11 +44,14 @@ To explain the ranking system, I'll use countries as an example:
 4.  **WORD STARTS WITH**: If the item has multiple words, then if one of those
     words starts with the given value (ex. `Repub` would match
     `Dominican Republic`)
-5.  **CONTAINS**: If the item contains the given value (ex. `ham` would match
+5.  **ENDS WITH** (opt-in): If the item ends with the given value (ex. `land`
+    would match `Iceland`). Select the `ENDS_WITH` threshold to distinguish
+    these matches from other occurrences.
+6.  **CONTAINS**: If the item contains the given value (ex. `ham` would match
     `Bahamas`)
-6.  **ACRONYM**: If the item's acronym is the given value (ex. `us` would match
+7.  **ACRONYM**: If the item's acronym is the given value (ex. `us` would match
     `United States`)
-7.  **SIMPLE MATCH**: If the item has letters in the same order as the letters
+8.  **SIMPLE MATCH**: If the item has letters in the same order as the letters
     of the given value (ex. `iw` would match `Zimbabwe`, but not `Kuwait`
     because it must be in the same order). Furthermore, if the item is a closer
     match, it will rank higher (ex. `ua` matches `Uruguay` more closely than
@@ -299,12 +302,23 @@ Available thresholds (from top to bottom) are:
 - EQUAL
 - STARTS_WITH
 - WORD_STARTS_WITH
+- ENDS_WITH
 - CONTAINS
 - ACRONYM
 - MATCHES _(default value)_
 - NO_MATCH
 
+Select `ENDS_WITH` as the global threshold or an individual key's threshold to
+rank suffix matches above `CONTAINS`. Equality, whole-string prefixes, and
+word prefixes still rank higher and are also returned. With any other
+effective threshold, suffixes retain the usual ranking.
+
 ```javascript
+matchSorter(['Iceland', 'landmark', 'landline', 'land'], 'land', {
+  threshold: matchSorter.rankings.ENDS_WITH,
+})
+// ['land', 'landline', 'landmark', 'Iceland']
+
 const fruit = ['orange', 'apple', 'grape', 'banana']
 matchSorter(fruit, 'ap', {threshold: matchSorter.rankings.NO_MATCH})
 // ['apple', 'grape', 'orange', 'banana'] (returns all items, just sorted by best match)
