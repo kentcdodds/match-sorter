@@ -517,6 +517,30 @@ const tests: Record<string, TestCase> = {
     input: [['café', 'cafeteria'], 'cafe\u0301', {keepDiacritics: true}],
     output: ['café'],
   },
+  'matches vocalized Arabic (harakat) with an unvocalized query': {
+    input: [
+      ['\u0645\u064F\u062D\u064E\u0645\u0651\u064E\u062F', '\u0623\u062D\u0645\u062F'],
+      '\u0645\u062D\u0645\u062F',
+      {threshold: rankings.CONTAINS},
+    ],
+    output: ['\u0645\u064F\u062D\u064E\u0645\u0651\u064E\u062F'],
+  },
+  'matches an unvocalized Arabic item with a vocalized query': {
+    input: [
+      ['\u0645\u062D\u0645\u062F', '\u0623\u062D\u0645\u062F'],
+      '\u0645\u064F\u062D\u064E\u0645\u0651\u064E\u062F',
+      {threshold: rankings.CONTAINS},
+    ],
+    output: ['\u0645\u062D\u0645\u062F'],
+  },
+  'matches pointed Hebrew (niqqud) with an unpointed query': {
+    input: [
+      ['\u05E9\u05C1\u05B8\u05DC\u05D5\u05B9\u05DD', '\u05E9\u05E0\u05D4'],
+      '\u05E9\u05DC\u05D5\u05DD',
+      {threshold: rankings.CONTAINS},
+    ],
+    output: ['\u05E9\u05C1\u05B8\u05DC\u05D5\u05B9\u05DD'],
+  },
   'sorts items based on how closely they match': {
     input: [
       ['Antigua and Barbuda', 'India', 'Bosnia and Herzegovina', 'Indonesia'],
