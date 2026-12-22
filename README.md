@@ -178,16 +178,16 @@ const nestedObjList = [
 matchSorter(nestedObjList, 'j', {keys: ['name.first']})
 // [{name: {first: 'Janice'}}, {name: {first: 'Jen'}}]
 
-const nestedObjList = [
+const nestedArrayList = [
   {name: [{first: 'Janice'}]},
   {name: [{first: 'Fred'}]},
   {name: [{first: 'George'}]},
   {name: [{first: 'Jen'}]},
 ]
-matchSorter(nestedObjList, 'j', {keys: ['name.0.first']})
-// [{name: {first: 'Janice'}}, {name: {first: 'Jen'}}]
+matchSorter(nestedArrayList, 'j', {keys: ['name.0.first']})
+// [{name: [{first: 'Janice'}]}, {name: [{first: 'Jen'}]}]
 
-// matchSorter(nestedObjList, 'j', {keys: ['name[0].first']}) does not work
+// matchSorter(nestedArrayList, 'j', {keys: ['name[0].first']}) does not work
 ```
 
 This even works with arrays of multiple nested objects: just specify the key
@@ -240,7 +240,7 @@ matchSorter(nestedObjList, 'doe', {
     item => item.name.map(i => i.last),
   ],
 })
-// [name: [{ first: 'Janice', last: 'Smith' },{ first: 'Jon', last: 'Doe' }], name: [{ first: 'Fred', last: 'Astaire' },{ first: 'Jenny', last: 'Doe' },{ first: 'Wilma', last: 'Flintstone' }]]
+// [{name: [{first: 'Janice', last: 'Smith'}, {first: 'Jon', last: 'Doe'}]}, {name: [{first: 'Fred', last: 'Astaire'}, {first: 'Jenny', last: 'Doe'}, {first: 'Wilma', last: 'Flintstone'}]}]
 ```
 
 **Threshold**: You may specify an individual threshold for specific keys. A key
@@ -321,9 +321,9 @@ matchSorter(['Iceland', 'landmark', 'landline', 'land'], 'land', {
 
 const fruit = ['orange', 'apple', 'grape', 'banana']
 matchSorter(fruit, 'ap', {threshold: matchSorter.rankings.NO_MATCH})
-// ['apple', 'grape', 'orange', 'banana'] (returns all items, just sorted by best match)
+// ['apple', 'grape', 'banana', 'orange'] (returns all items, just sorted by best match)
 
-const things = ['google', 'airbnb', 'apple', 'apply', 'app'],
+const things = ['google', 'airbnb', 'apple', 'apply', 'app']
 matchSorter(things, 'app', {threshold: matchSorter.rankings.EQUAL})
 // ['app'] (only items that are equal)
 
@@ -444,7 +444,7 @@ just as well as column="twowords", the latter getting a higher score).
 function fuzzySearchMultipleWords(
   rows, // array of data [{a: "a", b: "b"}, {a: "c", b: "d"}]
   keys, // keys to search ["a", "b"]
-  filterValue: string, // potentially multi-word search string "two words"
+  filterValue, // potentially multi-word search string "two words"
 ) {
   if (!filterValue || !filterValue.length) {
     return rows
