@@ -437,6 +437,13 @@ function sortRankedValues<ItemType>(
  * @param {Object} options - {keepDiacritics: whether to remove diacritics}
  * @return {String} the prepared value
  */
+// remove-accents only maps Latin letters, so Arabic harakat (and the superscript
+// alef) and Hebrew cantillation/niqqud would otherwise stay in the string and
+// make an unvocalized query miss a vocalized item. Marks of other scripts are
+// kept because there they change the letter (e.g. Devanagari vowel signs).
+const OPTIONAL_MARKS_RE =
+  /[\u064B-\u065F\u0670\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g
+
 function prepareValueForComparison<ItemType>(
   value: string,
   {keepDiacritics}: MatchSorterOptions<ItemType>,
@@ -445,7 +452,7 @@ function prepareValueForComparison<ItemType>(
   // so part of preparing the value for comparison is ensure that it is a string
   value = `${value}`.normalize('NFC') // toString
   if (!keepDiacritics) {
-    value = removeAccents(value)
+    value = removeAccents(value).replace(OPTIONAL_MARKS_RE, '')
   }
   return value
 }
