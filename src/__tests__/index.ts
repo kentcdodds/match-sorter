@@ -557,6 +557,10 @@ const tests: Record<string, TestCase> = {
     ],
     output: ['Ṣuḥba papȳrus Kṝta'],
   },
+  'maps the base letter of an accent that remove-accents misses': {
+    input: [['Ǣlfrēd', 'Alfred'], 'aelfred', {threshold: rankings.EQUAL}],
+    output: ['Ǣlfrēd'],
+  },
   'matches Latin letters that have no decomposed form': {
     input: [['Đà Nẵng', 'Łódź'], 'da nang', {threshold: rankings.EQUAL}],
     output: ['Đà Nẵng'],

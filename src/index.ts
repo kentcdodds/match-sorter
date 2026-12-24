@@ -450,6 +450,12 @@ const OPTIONAL_MARKS_RE =
 const ACCENTED_LATIN_RE = /[\u00C0-\u024F\u1E00-\u1EFF]/g
 const NON_ASCII_RE = /[\u0080-\uFFFF]/
 
+function stripAccent(letter: string) {
+  const base = letter.normalize('NFD').charAt(0)
+  // the base letter can be one that remove-accents maps (ǣ -> æ -> ae)
+  return base !== letter && NON_ASCII_RE.test(base) ? removeAccents(base) : base
+}
+
 function prepareValueForComparison<ItemType>(
   value: string,
   {keepDiacritics}: MatchSorterOptions<ItemType>,
@@ -459,7 +465,7 @@ function prepareValueForComparison<ItemType>(
   value = `${value}`.normalize('NFC') // toString
   if (!keepDiacritics && NON_ASCII_RE.test(value)) {
     value = removeAccents(value)
-      .replace(ACCENTED_LATIN_RE, letter => letter.normalize('NFD').charAt(0))
+      .replace(ACCENTED_LATIN_RE, stripAccent)
       .replace(OPTIONAL_MARKS_RE, '')
   }
   return value
