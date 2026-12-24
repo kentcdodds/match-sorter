@@ -519,7 +519,10 @@ const tests: Record<string, TestCase> = {
   },
   'matches vocalized Arabic (harakat) with an unvocalized query': {
     input: [
-      ['\u0645\u064F\u062D\u064E\u0645\u0651\u064E\u062F', '\u0623\u062D\u0645\u062F'],
+      [
+        '\u0645\u064F\u062D\u064E\u0645\u0651\u064E\u062F',
+        '\u0623\u062D\u0645\u062F',
+      ],
       '\u0645\u062D\u0645\u062F',
       {threshold: rankings.CONTAINS},
     ],
@@ -1043,4 +1046,15 @@ test('applies the configured diacritic handling to suffix comparisons', () => {
       keepDiacritics: true,
     }),
   ).toEqual(['cafeteria'])
+})
+
+test.each<[string, KeyOption<{tags: Array<string | null | undefined>}>]>([
+  ['an array key', 'tags'],
+  ['a wildcard key', 'tags.*'],
+  ['a callback', item => item.tags as Array<string>],
+])('ignores null and undefined in the values of %s', (_, key) => {
+  const items = [{tags: [null, 'red']}, {tags: ['blue', undefined]}]
+  expect(matchSorter(items, 'null', {keys: [key]})).toEqual([])
+  expect(matchSorter(items, 'und', {keys: [key]})).toEqual([])
+  expect(matchSorter(items, 'blue', {keys: [key]})).toEqual([items[1]])
 })
