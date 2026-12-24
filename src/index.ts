@@ -444,6 +444,12 @@ function sortRankedValues<ItemType>(
 const OPTIONAL_MARKS_RE =
   /[\u064B-\u065F\u0670\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g
 
+// remove-accents misses some accented Latin letters (e.g. the Vietnamese ỹ and ỷ),
+// so the ones left after it are replaced with their base letter, which is the
+// first character of their decomposed (NFD) form.
+const ACCENTED_LATIN_RE = /[\u00C0-\u024F\u1E00-\u1EFF]/g
+const NON_ASCII_RE = /[\u0080-\uFFFF]/
+
 function prepareValueForComparison<ItemType>(
   value: string,
   {keepDiacritics}: MatchSorterOptions<ItemType>,
@@ -451,8 +457,10 @@ function prepareValueForComparison<ItemType>(
   // value might not actually be a string at this point (we don't get to choose)
   // so part of preparing the value for comparison is ensure that it is a string
   value = `${value}`.normalize('NFC') // toString
-  if (!keepDiacritics) {
-    value = removeAccents(value).replace(OPTIONAL_MARKS_RE, '')
+  if (!keepDiacritics && NON_ASCII_RE.test(value)) {
+    value = removeAccents(value)
+      .replace(ACCENTED_LATIN_RE, letter => letter.normalize('NFD').charAt(0))
+      .replace(OPTIONAL_MARKS_RE, '')
   }
   return value
 }
