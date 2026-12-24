@@ -544,6 +544,42 @@ const tests: Record<string, TestCase> = {
     ],
     output: ['\u05E9\u05C1\u05B8\u05DC\u05D5\u05B9\u05DD'],
   },
+  'matches an accented Latin letter that remove-accents misses': {
+    input: [['Mỹ Tho', 'Cần Thơ'], 'my tho', {threshold: rankings.EQUAL}],
+    output: ['Mỹ Tho'],
+  },
+  'matches an unaccented item with an accent that remove-accents misses': {
+    input: [['My Tho', 'Can Tho'], 'Mỹ Tho', {threshold: rankings.EQUAL}],
+    output: ['My Tho'],
+  },
+  'ignores every accent of a value that remove-accents misses': {
+    input: [
+      ['Ṣuḥba papȳrus Kṝta', 'Mars'],
+      'suhba papyrus krta',
+      {threshold: rankings.EQUAL},
+    ],
+    output: ['Ṣuḥba papȳrus Kṝta'],
+  },
+  'maps the base letter of an accent that remove-accents misses': {
+    input: [['Ǣlfrēd', 'Alfred'], 'aelfred', {threshold: rankings.EQUAL}],
+    output: ['Ǣlfrēd'],
+  },
+  'matches Latin letters that have no decomposed form': {
+    input: [['Đà Nẵng', 'Łódź'], 'da nang', {threshold: rankings.EQUAL}],
+    output: ['Đà Nẵng'],
+  },
+  'keeps every accent when keepDiacritics is specified as true': {
+    input: [['Mỹ Tho', 'My Tho'], 'my tho', {keepDiacritics: true}],
+    output: ['My Tho'],
+  },
+  'keeps the marks of Cyrillic letters that remove-accents does not map': {
+    input: [['їжа', 'іжа'], 'іжа'],
+    output: ['іжа'],
+  },
+  'keeps the marks of Greek letters': {
+    input: [['άλφα', 'αλφα'], 'αλφα'],
+    output: ['αλφα'],
+  },
   'sorts items based on how closely they match': {
     input: [
       ['Antigua and Barbuda', 'India', 'Bosnia and Herzegovina', 'Indonesia'],
