@@ -3,6 +3,7 @@ import {
   matchSorterWithRankInfo,
   rankings,
   defaultBaseSortFn,
+  getItemValues,
   MatchSorterOptions,
   type KeyOption,
   type RankedItem,
@@ -1046,6 +1047,40 @@ test('applies the configured diacritic handling to suffix comparisons', () => {
       keepDiacritics: true,
     }),
   ).toEqual(['cafeteria'])
+})
+
+test('matches mixed string and array values independently of wildcard order', () => {
+  const single = {email: 'sales@example.org'}
+  const multiple = {email: ['help@example.org', 'team@example.org']}
+  const keys = ['contacts.*.email']
+
+  for (const contacts of [
+    [single, multiple],
+    [multiple, single],
+  ]) {
+    const items = [{contacts}]
+    expect(
+      matchSorter(items, 'team@example.org', {keys, threshold: rankings.EQUAL}),
+    ).toEqual(items)
+    expect(matchSorter(items, ',', {keys})).toEqual([])
+  }
+})
+
+test('preserves the order of large mixed wildcard results', () => {
+  const contacts = Array<{email: string | Array<string>}>(150000).fill({
+    email: 'sales@example.org',
+  })
+  contacts[contacts.length - 1] = {
+    email: ['help@example.org', 'team@example.org'],
+  }
+
+  const emails = getItemValues({contacts}, 'contacts.*.email')
+  expect(emails).toHaveLength(contacts.length + 1)
+  expect(emails.slice(-3)).toEqual([
+    'sales@example.org',
+    'help@example.org',
+    'team@example.org',
+  ])
 })
 
 test.each<[string, KeyOption<{tags: Array<string | null | undefined>}>]>([
