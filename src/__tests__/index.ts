@@ -806,6 +806,31 @@ test('can return ranked items with ranking metadata attached', () => {
   ])
 })
 
+test('getItemValues returns top-level numeric values as strings', () => {
+  const values: Array<string> = getItemValues({id: 120}, 'id')
+  expect(values).toEqual(['120'])
+})
+
+test('nested numeric keys provide strings to custom tie-breakers', () => {
+  const items = [{product: {id: 120}}, {product: {id: 110}}]
+  const sorted = matchSorter(items, '1', {
+    keys: ['product.id'],
+    baseSort: (a, b) => a.rankedValue.localeCompare(b.rankedValue),
+  })
+
+  expect(sorted.map(item => item.product.id)).toEqual([110, 120])
+})
+
+test('nested arrays report a matching zero as a string and skip nulls', () => {
+  const items = [{product: {ids: [null, 0]}}]
+  const options = {keys: ['product.ids']}
+
+  expect(matchSorterWithRankInfo(items, '0', options)).toMatchObject([
+    {rankedValue: '0', rank: rankings.CASE_SENSITIVE_EQUAL},
+  ])
+  expect(matchSorter(items, 'null', options)).toEqual([])
+})
+
 test('can return ranked items without passing options', () => {
   expect(matchSorterWithRankInfo(['hello', 'hey', 'sup'], 'h')).toEqual([
     {

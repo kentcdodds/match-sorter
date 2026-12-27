@@ -591,7 +591,7 @@ function getAllValuesToRank<ItemType>(
       const itemValue = itemValues[i]
       if (itemValue == null) continue
       allValues.push({
-        itemValue,
+        itemValue: String(itemValue),
         attributes,
         keyIndex: j,
         keyValueIndex: i,
