@@ -356,44 +356,20 @@ function getClosenessRanking(
   testString: string,
   stringToRank: string,
 ): Ranking {
-  let matchingInOrderCharCount = 0
-  let charNumber = 0
-  function findMatchingCharacter(
-    matchChar: string,
-    string: string,
-    index: number,
-  ) {
-    for (let j = index, J = string.length; j < J; j++) {
-      const stringChar = string[j]
-      if (stringChar === matchChar) {
-        matchingInOrderCharCount += 1
-        return j + 1
-      }
-    }
-    return -1
-  }
-  function getRanking(spread: number) {
-    const spreadPercentage = 1 / spread
-    const inOrderPercentage = matchingInOrderCharCount / stringToRank.length
-    const ranking = rankings.MATCHES + inOrderPercentage * spreadPercentage
-    return ranking as Ranking
-  }
-  const firstIndex = findMatchingCharacter(stringToRank[0], testString, 0)
-  if (firstIndex < 0) {
-    return rankings.NO_MATCH
-  }
-  charNumber = firstIndex
-  for (let i = 1, I = stringToRank.length; i < I; i++) {
-    const matchChar = stringToRank[i]
-    charNumber = findMatchingCharacter(matchChar, testString, charNumber)
-    const found = charNumber > -1
-    if (!found) {
-      return rankings.NO_MATCH
-    }
+  let firstIndex = -1
+  let nextIndex = 0
+
+  // Iterate by code point so a surrogate pair must match as a unit.
+  for (const character of stringToRank) {
+    const index = testString.indexOf(character, nextIndex)
+    if (index === -1) return rankings.NO_MATCH
+    if (firstIndex === -1) firstIndex = index
+    nextIndex = index + character.length
   }
 
-  const spread = charNumber - firstIndex
-  return getRanking(spread)
+  // Keep the original distance between the first and last UTF-16 units.
+  const spread = nextIndex - 1 - firstIndex
+  return (rankings.MATCHES + 1 / spread) as Ranking
 }
 
 /**

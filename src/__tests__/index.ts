@@ -764,6 +764,22 @@ for (const [
   }
 }
 
+test('a fuzzy match cannot combine surrogate halves from different characters', () => {
+  const smile = '\u{1F604}'
+  const thinking = '\u{1F914}'
+  const bell = '\u{1F514}'
+  const items = [smile, thinking, smile + thinking, thinking + smile, bell]
+
+  expect(matchSorter(items, bell)).toEqual([bell])
+})
+
+test('fuzzy matches require whole code points alongside other characters', () => {
+  const bell = '\u{1F514}'
+  const items = ['a-\u{1F604}\u{1F914}-b', `a-${bell}-b`]
+
+  expect(matchSorter(items, `a${bell}b`)).toEqual([`a-${bell}-b`])
+})
+
 test('can return ranked items with ranking metadata attached', () => {
   const rankedResults: Array<RankedItem<{tea: string; alias: string}>> =
     matchSorterWithRankInfo(
