@@ -547,15 +547,21 @@ function getNestedValues<ItemType>(
     values = nestedValues
   }
 
-  if (Array.isArray(values[0])) {
-    // keep allowing the implicit wildcard for an array of strings at the end of
-    // the path; don't use `.flat()` because that's not available in node.js v10
-    const result: Array<string> = []
-    return result.concat(...(values as Array<string>))
+  // An implicit wildcard at the end of the path flattens one level.
+  // Avoid spreading large arrays into a call or requiring Array.flat on Node 10.
+  const firstArray = values.findIndex(Array.isArray)
+  if (firstArray === -1) return values as Array<string>
+
+  const result = values.slice(0, firstArray) as Array<string>
+  for (let i = firstArray; i < values.length; i++) {
+    const value = values[i] as string | Array<string>
+    if (Array.isArray(value)) {
+      for (const entry of value) result.push(entry)
+    } else {
+      result.push(value)
+    }
   }
-  // Based on our logic it should be an array of strings by now...
-  // assuming the user's path terminated in strings
-  return values as Array<string>
+  return result
 }
 
 /**
