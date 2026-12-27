@@ -806,6 +806,11 @@ test('can return ranked items with ranking metadata attached', () => {
   ])
 })
 
+test('getItemValues returns top-level numeric values as strings', () => {
+  const values: Array<string> = getItemValues({id: 120}, 'id')
+  expect(values).toEqual(['120'])
+})
+
 test('nested numeric keys provide strings to custom tie-breakers', () => {
   const items = [{product: {id: 120}}, {product: {id: 110}}]
   const sorted = matchSorter(items, '1', {

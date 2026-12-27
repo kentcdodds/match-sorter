@@ -480,11 +480,11 @@ function prepareValueForComparison<ItemType>(
 function getItemValues<ItemType>(
   item: ItemType,
   key: KeyOption<ItemType>,
-): Array<unknown> {
+): Array<string> {
   if (typeof key === 'object') {
     key = key.key as string
   }
-  let value: unknown
+  let value: string | Array<string> | null | unknown
   if (typeof key === 'function') {
     value = key(item)
   } else if (item == null) {
@@ -505,7 +505,7 @@ function getItemValues<ItemType>(
   if (Array.isArray(value)) {
     return value
   }
-  return [value]
+  return [String(value)]
 }
 
 /**
@@ -518,14 +518,15 @@ function getItemValues<ItemType>(
 function getNestedValues<ItemType>(
   path: string,
   item: ItemType,
-): Array<unknown> {
+): Array<string> {
   const keys = path.split('.')
 
-  let values: Array<unknown> = [item]
+  type ValueA = Array<ItemType | IndexableByString | string>
+  let values: ValueA = [item]
 
   for (let i = 0, I = keys.length; i < I; i++) {
     const nestedKey = keys[i]
-    let nestedValues: Array<unknown> = []
+    let nestedValues: ValueA = []
 
     for (let j = 0, J = values.length; j < J; j++) {
       const nestedItem = values[j]
@@ -535,7 +536,7 @@ function getNestedValues<ItemType>(
       if (Object.hasOwnProperty.call(nestedItem, nestedKey)) {
         const nestedValue = (nestedItem as IndexableByString)[nestedKey]
         if (nestedValue != null) {
-          nestedValues.push(nestedValue)
+          nestedValues.push(nestedValue as IndexableByString | string)
         }
       } else if (nestedKey === '*') {
         // ensure that values is an array
@@ -549,11 +550,11 @@ function getNestedValues<ItemType>(
   // An implicit wildcard at the end of the path flattens one level.
   // Avoid spreading large arrays into a call or requiring Array.flat on Node 10.
   const firstArray = values.findIndex(Array.isArray)
-  if (firstArray === -1) return values
+  if (firstArray === -1) return values as Array<string>
 
-  const result = values.slice(0, firstArray)
+  const result = values.slice(0, firstArray) as Array<string>
   for (let i = firstArray; i < values.length; i++) {
-    const value = values[i]
+    const value = values[i] as string | Array<string>
     if (Array.isArray(value)) {
       for (const entry of value) result.push(entry)
     } else {
@@ -582,7 +583,10 @@ function getAllValuesToRank<ItemType>(
   for (let j = 0, J = keys.length; j < J; j++) {
     const key = keys[j]
     const attributes = getKeyAttributes(key)
-    const itemValues = getItemValues(item, key)
+    const itemValues: Array<string | null | undefined> = getItemValues(
+      item,
+      key,
+    )
     for (let i = 0, I = itemValues.length; i < I; i++) {
       const itemValue = itemValues[i]
       if (itemValue == null) continue
