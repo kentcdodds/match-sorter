@@ -249,8 +249,8 @@ function getMatchRanking<ItemType>(
   }
 
   // Lower casing before further comparison
-  testString = testString.toLowerCase()
-  stringToRank = stringToRank.toLowerCase()
+  testString = toLowerCase(testString)
+  stringToRank = toLowerCase(stringToRank)
 
   // Use indexOf to check for equality/includes
   const indexesOfStringToRankInTestString = indexesOf(testString, stringToRank)
@@ -430,6 +430,17 @@ function stripAccent(letter: string) {
   const base = letter.normalize('NFD').charAt(0)
   // the base letter can be one that remove-accents maps (ǣ -> æ -> ae)
   return base !== letter && NON_ASCII_RE.test(base) ? removeAccents(base) : base
+}
+
+// Greek writes the lowercase sigma as ς at the end of a word and as σ elsewhere,
+// and String#toLowerCase does the same with a capital Σ. A query can stop in the
+// middle of a word of the item, so both forms are compared as σ.
+const FINAL_SIGMA_RE = /ς/g
+
+function toLowerCase(value: string) {
+  value = value.toLowerCase()
+  // checking first keeps this fast for the many values without a final sigma
+  return value.includes('ς') ? value.replace(FINAL_SIGMA_RE, 'σ') : value
 }
 
 function prepareValueForComparison<ItemType>(
