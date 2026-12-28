@@ -27,7 +27,6 @@
   "author": "Kent C. Dodds <me@kentcdodds.com> (https://kentcdodds.com)",
   "license": "MIT",
   "dependencies": {
-    "@babel/runtime": "^7.23.8",
     "remove-accents": "0.5.0"
   },
   "devDependencies": {
