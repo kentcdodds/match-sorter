@@ -537,6 +537,15 @@ const tests: Record<string, TestCase> = {
     ],
     output: ['\u0645\u062D\u0645\u062F'],
   },
+  'matches the start of a Greek word when the query ends with a capital sigma':
+    {
+      input: [['ΣΩΣΤΟ', 'ΛΑΘΟΣ'], 'ΣΩΣ', {threshold: rankings.STARTS_WITH}],
+      output: ['ΣΩΣΤΟ'],
+    },
+  'matches a Greek final sigma (ς) with a query that uses σ': {
+    input: [['Γιώργος', 'Μαρία'], 'γιώργοσ', {threshold: rankings.EQUAL}],
+    output: ['Γιώργος'],
+  },
   'matches pointed Hebrew (niqqud) with an unpointed query': {
     input: [
       ['\u05E9\u05C1\u05B8\u05DC\u05D5\u05B9\u05DD', '\u05E9\u05E0\u05D4'],
