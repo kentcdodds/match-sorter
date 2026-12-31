@@ -557,6 +557,19 @@ const tests: Record<string, TestCase> = {
     input: [['أحمد', 'احمد'], 'احمد', {keepDiacritics: true}],
     output: ['احمد'],
   },
+  'ignores an accent that has no composed (NFC) letter': {
+    // the Yoruba name Ṣẹ́gun: Unicode has ẹ and é, but no letter with both marks
+    input: [
+      ['\u1E62\u1EB9\u0301gun', 'Seguin'],
+      'segun',
+      {threshold: rankings.EQUAL},
+    ],
+    output: ['\u1E62\u1EB9\u0301gun'],
+  },
+  'keeps an accent without a composed letter when keepDiacritics is true': {
+    input: [['\u1EB9\u0301', '\u1EB9'], '\u1EB9\u0301', {keepDiacritics: true}],
+    output: ['\u1EB9\u0301'],
+  },
   'matches the start of a Greek word when the query ends with a capital sigma':
     {
       input: [['ΣΩΣΤΟ', 'ΛΑΘΟΣ'], 'ΣΩΣ', {threshold: rankings.STARTS_WITH}],
