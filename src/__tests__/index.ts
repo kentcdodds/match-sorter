@@ -491,6 +491,10 @@ const tests: Record<string, TestCase> = {
       ],
       output: ['apple'],
     },
+  'keeps non-BMP initials intact when matching acronyms': {
+    input: [['𠮷野 太郎', '山田 太郎'], '𠮷太', {threshold: rankings.ACRONYM}],
+    output: ['𠮷野 太郎'],
+  },
   'defaults to ignore diacritics': {
     input: [
       ['jalapeño', 'à la carte', 'café', 'papier-mâché', 'à la mode'],

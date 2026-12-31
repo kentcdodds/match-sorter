@@ -328,8 +328,7 @@ function getAcronym(string: string): string {
   let acronym = ''
   let prev = ' ' // virtual delimiter so the very first char qualifies
 
-  for (let i = 0; i < string.length; i++) {
-    const ch = string.charAt(i)
+  for (const ch of string) {
     const prevWasDelimiter = prev === ' ' || prev === '-'
     const currIsDelimiter = ch === ' ' || ch === '-'
 
