@@ -415,10 +415,12 @@ function sortRankedValues<ItemType>(
  */
 // remove-accents only maps Latin letters, so Arabic harakat (and the superscript
 // alef) and Hebrew cantillation/niqqud would otherwise stay in the string and
-// make an unvocalized query miss a vocalized item. Marks of other scripts are
-// kept because there they change the letter (e.g. Devanagari vowel signs).
+// make an unvocalized query miss a vocalized item. So would an accent that NFC
+// has no composed letter for, like the acute in the Yoruba ẹ́. Marks of other
+// scripts are kept because there they change the letter (e.g. Devanagari vowel
+// signs).
 const OPTIONAL_MARKS_RE =
-  /[\u064B-\u065F\u0670\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g
+  /[\u0300-\u036F\u064B-\u065F\u0670\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g
 
 // remove-accents misses some accented Latin letters (e.g. the Vietnamese ỹ and ỷ),
 // so the ones left after it are replaced with their base letter, which is the
