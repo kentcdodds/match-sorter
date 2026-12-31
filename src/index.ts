@@ -422,8 +422,11 @@ const OPTIONAL_MARKS_RE =
 
 // remove-accents misses some accented Latin letters (e.g. the Vietnamese ỹ and ỷ),
 // so the ones left after it are replaced with their base letter, which is the
-// first character of their decomposed (NFD) form.
-const ACCENTED_LATIN_RE = /[\u00C0-\u024F\u1E00-\u1EFF]/g
+// first character of their decomposed (NFD) form. The same goes for the Arabic
+// letters that NFC composes with a hamza or a madda (أ إ آ ؤ ئ), which are among
+// the optional marks above but are no longer separate marks at this point.
+const ACCENTED_LETTER_RE =
+  /[\u00C0-\u024F\u1E00-\u1EFF\u0622-\u0626\u06C0\u06C2\u06D3]/g
 const NON_ASCII_RE = /[\u0080-\uFFFF]/
 
 function stripAccent(letter: string) {
@@ -452,7 +455,7 @@ function prepareValueForComparison<ItemType>(
   value = `${value}`.normalize('NFC') // toString
   if (!keepDiacritics && NON_ASCII_RE.test(value)) {
     value = removeAccents(value)
-      .replace(ACCENTED_LATIN_RE, stripAccent)
+      .replace(ACCENTED_LETTER_RE, stripAccent)
       .replace(OPTIONAL_MARKS_RE, '')
   }
   return value
