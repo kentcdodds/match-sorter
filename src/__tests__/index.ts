@@ -537,6 +537,26 @@ const tests: Record<string, TestCase> = {
     ],
     output: ['\u0645\u062D\u0645\u062F'],
   },
+  'matches an Arabic name with a hamza when the query leaves it out': {
+    input: [['أحمد', 'محمود'], 'احمد', {threshold: rankings.EQUAL}],
+    output: ['أحمد'],
+  },
+  'matches an Arabic name without a hamza when the query has it': {
+    input: [['احمد', 'محمود'], 'أحمد', {threshold: rankings.EQUAL}],
+    output: ['احمد'],
+  },
+  'ignores the hamza and the madda on every Arabic letter': {
+    input: [
+      ['إسلام القرآن مسؤول قائد', 'محمود'],
+      'اسلام القران مسوول قايد',
+      {threshold: rankings.EQUAL},
+    ],
+    output: ['إسلام القرآن مسؤول قائد'],
+  },
+  'keeps the hamza when keepDiacritics is specified as true': {
+    input: [['أحمد', 'احمد'], 'احمد', {keepDiacritics: true}],
+    output: ['احمد'],
+  },
   'matches the start of a Greek word when the query ends with a capital sigma':
     {
       input: [['ΣΩΣΤΟ', 'ΛΑΘΟΣ'], 'ΣΩΣ', {threshold: rankings.STARTS_WITH}],
