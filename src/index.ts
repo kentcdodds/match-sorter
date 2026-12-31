@@ -487,7 +487,7 @@ function getItemValues<ItemType>(
     // eslint-disable-next-line @typescript-eslint/no-unsafe-call
     return getNestedValues<ItemType>(key, item)
   } else {
-    value = null
+    value = getInheritedValue(item, key)
   }
 
   // because `value` can also be undefined
@@ -498,6 +498,21 @@ function getItemValues<ItemType>(
     return value
   }
   return [String(value)]
+}
+
+/**
+ * Gets the value of a key that is not an own property of the item, like one
+ * from a class getter. Only objects are read this way. Inherited functions
+ * (such as `constructor` or an array's `values`) and the prototype itself are
+ * not values to match, so they are ignored.
+ * @param item - the item, which the callers have checked is not null
+ * @param key - the name of the property
+ * @return the inherited value, if there is one
+ */
+function getInheritedValue(item: unknown, key: string): unknown {
+  if (typeof item !== 'object' || key === '__proto__') return null
+  const value = (item as IndexableByString)[key]
+  return typeof value === 'function' ? null : value
 }
 
 /**
@@ -533,6 +548,11 @@ function getNestedValues<ItemType>(
       } else if (nestedKey === '*') {
         // ensure that values is an array
         nestedValues = nestedValues.concat(nestedItem)
+      } else {
+        const nestedValue = getInheritedValue(nestedItem, nestedKey)
+        if (nestedValue != null) {
+          nestedValues.push(nestedValue as IndexableByString | string)
+        }
       }
     }
 
