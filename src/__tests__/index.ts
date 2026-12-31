@@ -1163,3 +1163,101 @@ test.each<[string, KeyOption<{tags: Array<string | null | undefined>}>]>([
   expect(matchSorter(items, 'und', {keys: [key]})).toEqual([])
   expect(matchSorter(items, 'blue', {keys: [key]})).toEqual([items[1]])
 })
+
+test('matches values of class getters and other inherited properties', () => {
+  class Person {
+    first: string
+    last: string
+
+    constructor(first: string, last: string) {
+      this.first = first
+      this.last = last
+    }
+
+    get name() {
+      return `${this.first} ${this.last}`
+    }
+
+    get initials() {
+      return [this.first.charAt(0), this.last.charAt(0)]
+    }
+  }
+  class Team {
+    people: Array<Person>
+
+    constructor(people: Array<Person>) {
+      this.people = people
+    }
+
+    get lead() {
+      return this.people[0]
+    }
+
+    get members() {
+      return this.people
+    }
+  }
+  const people = [new Person('Janice', 'Smith'), new Person('Fred', 'Astaire')]
+  expect(matchSorter(people, 'fred', {keys: ['name']})).toEqual([people[1]])
+  expect(matchSorter(people, 'j', {keys: ['initials']})).toEqual([people[0]])
+
+  const teams = [new Team([people[0]]), new Team([people[1]])]
+  expect(matchSorter(teams, 'fred', {keys: ['lead.name']})).toEqual([teams[1]])
+  expect(getItemValues(teams[0], 'lead.initials')).toEqual(['J', 'S'])
+  expect(matchSorter(teams, 'fred', {keys: ['members.*.name']})).toEqual([
+    teams[1],
+  ])
+
+  const defaults = {color: 'red', size: 'large'}
+  const inherits = Object.create(defaults) as typeof defaults
+  const shadows = Object.create(defaults) as Partial<typeof defaults>
+  shadows.color = 'blue'
+  shadows.size = undefined
+  const items = [inherits, shadows]
+  expect(matchSorter(items, 'red', {keys: ['color']})).toEqual([inherits])
+  expect(matchSorter(items, 'large', {keys: ['size']})).toEqual([inherits])
+})
+
+test('does not match inherited functions, missing values or the prototype', () => {
+  class Tag {
+    label: string
+    shades: Array<string>
+
+    constructor(label: string) {
+      this.label = label
+      this.shades = []
+    }
+
+    describe() {
+      return `a ${this.label} tag`
+    }
+
+    get shade() {
+      return this.shades[0]
+    }
+  }
+  const item = {
+    tag: new Tag('red'),
+    tags: ['red'],
+    created: new Date(0),
+    action: () => 'run',
+  }
+
+  for (const key of [
+    'constructor',
+    '__proto__',
+    'tag.describe',
+    'tag.shade',
+    'tag.__proto__',
+    'tags.values',
+    'tags.*.trim',
+    'created.__proto__',
+    'action.arguments',
+  ]) {
+    expect(getItemValues(item, key)).toEqual([])
+  }
+  expect(getItemValues(item.created, '__proto__')).toEqual([])
+  expect(getItemValues(null, 'name')).toEqual([])
+  expect(getItemValues({tags: [null]}, 'tags.*.name')).toEqual([])
+  expect(getItemValues({tag: null}, 'tag.name')).toEqual([])
+})
