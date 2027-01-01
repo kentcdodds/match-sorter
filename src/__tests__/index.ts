@@ -615,6 +615,38 @@ const tests: Record<string, TestCase> = {
     input: [['Đà Nẵng', 'Łódź'], 'da nang', {threshold: rankings.EQUAL}],
     output: ['Đà Nẵng'],
   },
+  'matches the German ß when the query writes it as ss': {
+    input: [['Straße', 'Strand'], 'strasse', {threshold: rankings.EQUAL}],
+    output: ['Straße'],
+  },
+  'matches ss when the query writes it as ß': {
+    input: [['STRASSE', 'Strand'], 'straße', {threshold: rankings.EQUAL}],
+    output: ['STRASSE'],
+  },
+  'matches ß with a lower case ss, case-sensitively': {
+    input: [
+      ['Straße', 'StraSSe'],
+      'Strasse',
+      {threshold: rankings.CASE_SENSITIVE_EQUAL},
+    ],
+    output: ['Straße'],
+  },
+  'matches the capital ẞ with an upper case SS, case-sensitively': {
+    input: [
+      ['GROẞ', 'GROß', 'GROss'],
+      'GROSS',
+      {threshold: rankings.CASE_SENSITIVE_EQUAL},
+    ],
+    output: ['GROẞ'],
+  },
+  'matches a query that stops between the two letters of ß': {
+    input: [['Straße', 'Strand'], 'stras', {threshold: rankings.STARTS_WITH}],
+    output: ['Straße'],
+  },
+  'keeps ß and ss apart when diacritics are kept': {
+    input: [['Straße', 'Strasse'], 'strasse', {keepDiacritics: true}],
+    output: ['Strasse'],
+  },
   'keeps every accent when keepDiacritics is specified as true': {
     input: [['Mỹ Tho', 'My Tho'], 'my tho', {keepDiacritics: true}],
     output: ['My Tho'],

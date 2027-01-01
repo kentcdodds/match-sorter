@@ -431,6 +431,12 @@ const ACCENTED_LETTER_RE =
 const NON_ASCII_RE = /[\u0080-\uFFFF]/
 
 function stripAccent(letter: string) {
+  // ß has no decomposed form and remove-accents leaves it alone. German writes
+  // it as "ss" where the letter is not available ("ß".toUpperCase() is "SS").
+  // The capital ẞ becomes "SS", so it still equals an upper case "SS"
+  // case-sensitively.
+  if (letter === 'ß') return 'ss'
+  if (letter === 'ẞ') return 'SS'
   const base = letter.normalize('NFD').charAt(0)
   // the base letter can be one that remove-accents maps (ǣ -> æ -> ae)
   return base !== letter && NON_ASCII_RE.test(base) ? removeAccents(base) : base
