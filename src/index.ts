@@ -618,15 +618,11 @@ function getAllValuesToRank<ItemType>(
   for (let j = 0, J = keys.length; j < J; j++) {
     const key = keys[j]
     const attributes = getKeyAttributes(key)
-    const itemValues: Array<string | null | undefined> = getItemValues(
-      item,
-      key,
-    )
+    const itemValues: Array<string> = getItemValues(item, key)
     for (let i = 0, I = itemValues.length; i < I; i++) {
       const itemValue = itemValues[i]
-      if (itemValue == null) continue
       allValues.push({
-        itemValue: String(itemValue),
+        itemValue,
         attributes,
         keyIndex: j,
         keyValueIndex: i,
