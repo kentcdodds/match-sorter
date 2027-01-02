@@ -905,6 +905,29 @@ test('getItemValues returns top-level numeric values as strings', () => {
   expect(values).toEqual(['120'])
 })
 
+test('getItemValues returns array values as strings and skips nulls', () => {
+  const values: Array<string> = getItemValues({ids: [120, null, 110]}, 'ids')
+  expect(values).toEqual(['120', '110'])
+})
+
+test('getItemValues returns nested values as strings and skips nulls', () => {
+  expect(getItemValues({product: {id: 120}}, 'product.id')).toEqual(['120'])
+  expect(getItemValues({product: {ids: [null, 0]}}, 'product.ids')).toEqual([
+    '0',
+  ])
+})
+
+test('getItemValues normalizes callback and wildcard values', () => {
+  const item = {ids: [120, undefined, 110]}
+  expect(
+    getItemValues(item, () => item.ids as unknown as Array<string>),
+  ).toEqual(['120', '110'])
+  expect(getItemValues({ids: [120, null, 110]}, 'ids.*')).toEqual([
+    '120',
+    '110',
+  ])
+})
+
 test('nested numeric keys provide strings to custom tie-breakers', () => {
   const items = [{product: {id: 120}}, {product: {id: 110}}]
   const sorted = matchSorter(items, '1', {

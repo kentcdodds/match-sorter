@@ -500,9 +500,27 @@ function getItemValues<ItemType>(
     return []
   }
   if (Array.isArray(value)) {
-    return value
+    return normalizeItemValues(value)
   }
   return [String(value)]
+}
+
+/**
+ * Normalizes resolved values to the strings `getItemValues` promises to
+ * return: null and undefined entries are skipped (matching how a top-level
+ * null resolves to no values) and everything else is stringified, just like
+ * a top-level scalar value is.
+ * @param values - the raw values resolved for a key
+ * @return the values as strings, without null or undefined entries
+ */
+function normalizeItemValues(values: Array<unknown>): Array<string> {
+  const result: Array<string> = []
+  for (const value of values) {
+    if (value != null) {
+      result.push(String(value))
+    }
+  }
+  return result
 }
 
 /**
@@ -567,7 +585,7 @@ function getNestedValues<ItemType>(
   // An implicit wildcard at the end of the path flattens one level.
   // Avoid spreading large arrays into a call or requiring Array.flat on Node 10.
   const firstArray = values.findIndex(Array.isArray)
-  if (firstArray === -1) return values as Array<string>
+  if (firstArray === -1) return normalizeItemValues(values)
 
   const result = values.slice(0, firstArray) as Array<string>
   for (let i = firstArray; i < values.length; i++) {
@@ -578,7 +596,7 @@ function getNestedValues<ItemType>(
       result.push(value)
     }
   }
-  return result
+  return normalizeItemValues(result)
 }
 
 /**
@@ -600,15 +618,11 @@ function getAllValuesToRank<ItemType>(
   for (let j = 0, J = keys.length; j < J; j++) {
     const key = keys[j]
     const attributes = getKeyAttributes(key)
-    const itemValues: Array<string | null | undefined> = getItemValues(
-      item,
-      key,
-    )
+    const itemValues: Array<string> = getItemValues(item, key)
     for (let i = 0, I = itemValues.length; i < I; i++) {
       const itemValue = itemValues[i]
-      if (itemValue == null) continue
       allValues.push({
-        itemValue: String(itemValue),
+        itemValue,
         attributes,
         keyIndex: j,
         keyValueIndex: i,
