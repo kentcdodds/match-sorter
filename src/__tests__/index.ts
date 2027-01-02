@@ -484,11 +484,11 @@ const tests: Record<string, TestCase> = {
     },
   'word starts with applies after a hyphen or non-space whitespace': {
     input: [
-      ['foobar', 'foo-bar', 'foo\tbar', 'foo\nbar', 'x bar'],
+      ['foobar', 'foo-bar', 'foo\tbar', 'foo\nbar', 'foo\u0085bar', 'x bar'],
       'bar',
       {threshold: rankings.WORD_STARTS_WITH},
     ],
-    output: ['foo\tbar', 'foo\nbar', 'foo-bar', 'x bar'],
+    output: ['foo\tbar', 'foo\nbar', 'foo\u0085bar', 'foo-bar', 'x bar'],
   },
   'when providing a rank threshold of ACRONYM, it returns only the items that meet the rank':
     {
