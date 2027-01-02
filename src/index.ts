@@ -279,7 +279,7 @@ function getMatchRanking<ItemType>(
   while (!indexOfStringToRankInTestStringResult.done) {
     if (
       indexOfStringToRankInTestStringResult.value > 0 &&
-      /[\s-]/.test(
+      /[\s\u0085-]/.test(
         testString[indexOfStringToRankInTestStringResult.value - 1],
       )
     ) {
