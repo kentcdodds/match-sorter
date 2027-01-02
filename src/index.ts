@@ -272,13 +272,16 @@ function getMatchRanking<ItemType>(
     return rankings.STARTS_WITH
   }
 
-  // word starts with
+  // word starts with: a word can follow any whitespace or a hyphen
+  // (getAcronym already treats a hyphen as a segment delimiter)
   let indexOfStringToRankInTestStringResult =
     firstIndexOfStringToRankInTestStringResult
   while (!indexOfStringToRankInTestStringResult.done) {
     if (
       indexOfStringToRankInTestStringResult.value > 0 &&
-      testString[indexOfStringToRankInTestStringResult.value - 1] === ' '
+      /[\s-]/.test(
+        testString[indexOfStringToRankInTestStringResult.value - 1],
+      )
     ) {
       return rankings.WORD_STARTS_WITH
     }
