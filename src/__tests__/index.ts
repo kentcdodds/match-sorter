@@ -53,10 +53,10 @@ const tests: Record<string, TestCase> = {
       'ttotc-2nd-starts with', // startsWith
       'ttotc-starts with', // startsWith2
       'Another word starts with ttotc-second, super!', // wordStartsWith
+      'kebab-ttotc-case', // wordStartsWith after a hyphen
+      'The 1-ttotc-2 container', // wordStartsWith after a hyphen
+      'The second 3-ttotc-4 container', // wordStartsWith after a hyphen
       'Word starts with ttotc-first right?', // wordStartsWith2
-      'kebab-ttotc-case', // case string
-      'The 1-ttotc-2 container', // contains
-      'The second 3-ttotc-4 container', // contains2
       'The Tail of Two Cities', // acronym
       'The Tail of Two Cities 1', // acronym2
       'The Tail of Fifty Cities', // match
@@ -482,6 +482,14 @@ const tests: Record<string, TestCase> = {
       ],
       output: ['app', 'apple', 'apply', 'fiji apple', 'snappy apple'],
     },
+  'word starts with applies after a hyphen or non-space whitespace': {
+    input: [
+      ['foobar', 'foo-bar', 'foo\tbar', 'foo\nbar', 'foo\u0085bar', 'x bar'],
+      'bar',
+      {threshold: rankings.WORD_STARTS_WITH},
+    ],
+    output: ['foo\tbar', 'foo\nbar', 'foo\u0085bar', 'foo-bar', 'x bar'],
+  },
   'when providing a rank threshold of ACRONYM, it returns only the items that meet the rank':
     {
       input: [
